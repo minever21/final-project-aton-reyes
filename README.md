@@ -27,4 +27,4 @@ Users add products with expiry dates, and the app shows each product's days left
 - Mikhaila – AI-Assisted Developer
 
 ## Live Link
-https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/
+(https://minever21.github.io/final-project-aton-reyes/)
