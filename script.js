@@ -44,7 +44,7 @@ function seedProducts() {
 
 // Reads products; seeds sample data on the very first visit
 function getProducts() {
-  try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+  try { const raw = localStorage.getItem(KEY); if (raw) { const list = JSON.parse(raw); if (Array.isArray(list)) return list; } } catch (e) {}
   const s = seedProducts(); saveProducts(s); return s;
 }
 // Saves products to localStorage
@@ -64,7 +64,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CATS = ['Food', 'Drinks', 'Cosmetics', 'Medicine', 'Cleaning Products', 'Others'];
 const ICON = { Food: '🍜', Drinks: '🥤', Cosmetics: '🧼', Medicine: '💊', 'Cleaning Products': '🧴', Others: '📦' };
-const STATUS = { valid: 'Fresh', soon: 'Expiring Soon', expired: 'Expired' };
+const STATUS = { valid: 'Valid', soon: 'Expiring Soon', expired: 'Expired' };
 
 // Turns "YYYY-MM-DD" into a local Date at midnight
 const parseDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -111,6 +111,15 @@ function statCards(c, labels) {
   const keys = [['total', ''], ['valid', 'valid'], ['soon', 'soon'], ['expired', 'expired']];
   return `<div class="stats">${keys.map(([k, s], i) =>
     `<a class="stat ${s}" href="#inventory${s ? '?status=' + s : ''}"><span>${labels[i]}${s === 'soon' ? ' ⚠️' : ''}</span><strong>${c[k]}</strong></a>`).join('')}</div>`;
+}
+
+// Donut chart of Valid / Expiring Soon / Expired (CSS only, with a text legend)
+function healthChart(c) {
+  if (!c.total) return '';
+  const a = c.valid / c.total * 100, b = a + c.soon / c.total * 100;
+  const pct = n => Math.round(n / c.total * 100) + '%';
+  return `<div class="health"><div class="donut" role="img" aria-label="${c.valid} valid, ${c.soon} expiring soon, ${c.expired} expired" style="background:conic-gradient(var(--green) 0 ${a}%,var(--yellow-dot) ${a}% ${b}%,var(--red) ${b}% 100%)"><span>${pct(c.valid)}<small>valid</small></span></div>
+    <ul class="legend"><li><span class="dot valid"></span>${STATUS.valid}: ${c.valid} (${pct(c.valid)})</li><li><span class="dot soon"></span>${STATUS.soon}: ${c.soon} (${pct(c.soon)})</li><li><span class="dot expired"></span>${STATUS.expired}: ${c.expired} (${pct(c.expired)})</li></ul></div>`;
 }
 
 // Draws the sidebar and wires up the mobile drawer
@@ -162,6 +171,14 @@ function confirmModal(msg, onYes, label = 'Delete') {
   m.querySelector('#yes').onclick = () => { closeModal(); onYes(); };
 }
 // Small notification at the bottom
+// Toast with an Undo button (stays 6 seconds)
+function toastUndo(msg, onUndo) {
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
+  t.append(msg + ' ');
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-undo'; b.textContent = 'Undo';
+  b.onclick = () => { t.remove(); onUndo(); };
+  t.append(b); document.body.append(t); setTimeout(() => t.remove(), 6000);
+}
 function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2500); }
 
 // ----- Add / Edit product form with client-side validation -----
@@ -196,7 +213,7 @@ function productForm(p, onDone) {
     m.querySelector('#save').disabled = !ok;
     return ok && v;
   }
-  ['input', 'change'].forEach(t => f.addEventListener(t, ev => { touched.add(ev.target.name); check(); }));
+  ['input', 'change', 'focusout'].forEach(t => f.addEventListener(t, ev => { if (ev.target.name) { touched.add(ev.target.name); check(); } }));
   check();
 
   f.onsubmit = ev => {
@@ -212,7 +229,11 @@ function productForm(p, onDone) {
 // Asks for confirmation, then deletes
 function deleteProduct(p, onDone) {
   confirmModal(`Are you sure you want to delete <b>${esc(p.name)}</b>?`, () => {
-    saveProducts(getProducts().filter(x => x.id !== p.id)); toast('Product deleted'); onDone && onDone();
+    const all = getProducts(), idx = all.findIndex(x => x.id === p.id);
+    saveProducts(all.filter(x => x.id !== p.id));
+    // Undo puts the product back in its old position and redraws the current page
+    toastUndo('Product deleted', () => { const cur = getProducts(); cur.splice(Math.min(idx, cur.length), 0, p); saveProducts(cur); router(); });
+    onDone && onDone();
   });
 }
 
@@ -258,7 +279,7 @@ function dashboardPage() {
     </div>
   </header>
 
-  <section class="panel"><h1>Overview</h1>${statCards(c, ['Total inventory', 'Fresh stock', 'Expiring soon', 'Expired'])}</section>
+  <section class="panel"><h1>Overview</h1>${statCards(c, ['Total inventory', 'Valid products', 'Expiring soon', 'Expired'])}${healthChart(c)}</section>
 
   <div class="dash-grid">
     <section><h2>Recently added products</h2>
@@ -299,7 +320,7 @@ function inventoryPage(params) {
   <div class="card filters">
     <label class="search"><span aria-hidden="true">🔍</span><input id="fs" placeholder="Filter by product name..." aria-label="Filter by product name"></label>
     <select id="fc" aria-label="Filter by category"><option value="">All categories</option>${CATS.map(c => `<option>${c}</option>`).join('')}</select>
-    <select id="fst" aria-label="Filter by status"><option value="">All status</option><option value="valid">Fresh</option><option value="soon">Expiring Soon</option><option value="expired">Expired</option></select>
+    <select id="fst" aria-label="Filter by status"><option value="">All status</option><option value="valid">Valid</option><option value="soon">Expiring Soon</option><option value="expired">Expired</option></select>
   </div>
   <div class="card table-wrap">
     <table class="table responsive">
@@ -323,7 +344,7 @@ function inventoryPage(params) {
   // Applies all filters together, then paginates
   function render() {
     const all = getProducts();
-    $('#stats').innerHTML = statCards(counts(all), ['Total products', 'Fresh stock', 'Expiring soon', 'Expired']);
+    $('#stats').innerHTML = statCards(counts(all), ['Total products', 'Valid products', 'Expiring soon', 'Expired']);
     const term = st.search.trim().toLowerCase();
     const list = all.filter(p => p.name.toLowerCase().includes(term) && (!st.cat || p.category === st.cat) && (!st.status || statusOf(p) === st.status))
                     .sort((a, b) => SORTERS[st.sort](a, b) * st.dir);
@@ -415,6 +436,15 @@ function productPage(params) {
   $('#del').onclick = () => deleteProduct(p, () => setTimeout(() => location.hash = '#inventory', 700));
 }
 
+// Checks backup data and keeps only well-formed products
+function cleanImport(data) {
+  if (!Array.isArray(data)) return null;
+  const dateOk = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(new Date(d));
+  return data.filter(p => p && typeof p.name === 'string' && p.name.trim().length >= 2 && CATS.includes(p.category) && Number.isInteger(p.quantity) && p.quantity >= 0 && dateOk(p.expiryDate))
+    .map((p, i) => ({ id: String(p.id || 'i' + Date.now() + i), name: p.name.trim().slice(0, 60), category: p.category, quantity: p.quantity,
+      expiryDate: p.expiryDate, notes: String(p.notes || '').slice(0, 200), dateAdded: dateOk(p.dateAdded) ? p.dateAdded : offset(0) }));
+}
+
 // =====================================================================
 // PAGE 4: Settings
 // =====================================================================
@@ -431,7 +461,7 @@ function settingsPage() {
   <section class="card setting"><div><h3>Expiring soon threshold</h3><p class="muted">Products expiring within this many days are marked Expiring Soon.</p></div>
     <div><input type="number" id="th" min="1" max="30" value="${s.threshold}" aria-label="Threshold in days"> days<small class="err" id="therr"></small></div></section>
   <section class="card setting"><div><h3>Data</h3><p class="muted">Products are saved in this browser only.</p></div>
-    <div class="btns"><button class="btn" id="reset">Reset to sample data</button><button class="btn danger" id="clear">Clear all products</button></div></section>`;
+    <div class="btns"><button class="btn" id="export">Export backup</button><button class="btn" id="import">Import backup</button><input type="file" id="importFile" accept="application/json,.json" hidden><button class="btn" id="reset">Reset to sample data</button><button class="btn danger" id="clear">Clear all products</button></div></section>`;
 
   // Saves the store name and refreshes the sidebar
   $('#store').onchange = e => {
@@ -447,6 +477,26 @@ function settingsPage() {
     const v = +e.target.value, ok = Number.isInteger(v) && v >= 1 && v <= 30;
     $('#therr').textContent = ok ? '' : 'Enter a whole number from 1 to 30.';
     if (ok) { s.threshold = v; saveSettings(s); toast('Threshold saved'); }
+  };
+  // Backup: download all products as a JSON file
+  $('#export').onclick = () => {
+    const blob = new Blob([JSON.stringify({ app: 'ExpiryCheck', exported: offset(0), products: getProducts() }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `expirycheck-backup-${offset(0)}.json`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('Backup downloaded');
+  };
+  // Restore: read a backup file, keep only valid products, ask before replacing
+  $('#import').onclick = () => $('#importFile').click();
+  $('#importFile').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      let list = null;
+      try { const d = JSON.parse(r.result); list = cleanImport(Array.isArray(d) ? d : d.products); } catch (err) {}
+      if (!list || !list.length) { toast('Could not read that backup file'); return; }
+      confirmModal(`Replace all products with the ${list.length} product(s) from this backup?`, () => { saveProducts(list); toast('Backup imported'); }, 'Import');
+    };
+    r.readAsText(f); e.target.value = '';
   };
   $('#reset').onclick = () => confirmModal('Replace all products with the sample data?', () => { saveProducts(seedProducts()); toast('Sample data restored'); }, 'Reset');
   $('#clear').onclick = () => confirmModal('Delete <b>all</b> products? This cannot be undone.', () => { saveProducts([]); toast('All products cleared'); }, 'Clear all');
@@ -510,5 +560,20 @@ function countUp() {
     })(t0);
   });
 }
+// Cute floating products in the background (hidden by the Animated background switch or reduced motion)
+(function floaters() {
+  const items = ['🍜', '🥤', '🧼', '💊', '🧴', '📦', '🥛', '🍞', '🥚', '🧃', '🍪', '🧀', '🍎', '☕'];
+  const box = document.createElement('div'); box.className = 'floaters'; box.setAttribute('aria-hidden', 'true');
+  items.forEach((emoji, i) => {
+    const el = document.createElement('span'); el.textContent = emoji;
+    el.style.left = ((i * 7.3 + 4) % 92) + '%';
+    el.style.fontSize = (26 + (i * 11) % 24) + 'px';
+    el.style.animationDuration = (24 + (i * 5) % 18) + 's';
+    el.style.animationDelay = '-' + ((i * 4) % 24) + 's';
+    box.append(el);
+  });
+  document.body.append(box);
+})();
+
 window.addEventListener('hashchange', router);
 router();
