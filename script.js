@@ -53,7 +53,7 @@ function saveProducts(list) { try { localStorage.setItem(KEY, JSON.stringify(lis
 // Reads settings with defaults (theme + "expiring soon" threshold in days)
 function getSettings() {
   let s = {}; try { s = JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch (e) {}
-  return { theme: 'light', threshold: 7, motion: true, ...s };
+  return { theme: 'light', threshold: 7, motion: true, storeName: '', sidebarHidden: false, ...s };
 }
 // Saves settings to localStorage
 function saveSettings(s) { try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} }
@@ -117,12 +117,21 @@ function statCards(c, labels) {
 function layout() {
   const page = currentRoute;
   const links = [['home', '#home', '🏠', 'Home'], ['dashboard', '#dashboard', '▦', 'Dashboard'], ['inventory', '#inventory', '📦', 'Inventory'], ['settings', '#settings', '⚙️', 'Settings']];
-  $('#sidebar').innerHTML = `<div class="logo">⏳ <span class="label">ExpiryCheck</span></div>
+  $('#sidebar').innerHTML = `<div class="logo"><div>⏳ <span class="label">ExpiryCheck</span>${getSettings().storeName ? `<small class="store-name label">${esc(getSettings().storeName)}</small>` : ''}</div></div>
     <nav class="nav" aria-label="Main">${links.map(([k, h, i, l]) =>
       `<a href="${h}" class="${k === page ? 'active' : ''}" ${k === page ? 'aria-current="page"' : ''} title="${l}"><span class="ico">${i}</span><span class="label">${l}</span></a>`).join('')}</nav>`;
+  document.body.classList.toggle('sidebar-hidden', getSettings().sidebarHidden);
   $('#overlay').onclick = () => document.body.classList.remove('nav-open');
 }
-const menuBtn = () => `<button class="icon-btn menu-btn" onclick="document.body.classList.add('nav-open')" aria-label="Open menu">☰</button>`;
+// Phones: opens/closes the slide-in drawer. Tablet/desktop: hides or shows the sidebar (remembered).
+function toggleSidebar() {
+  if (matchMedia('(max-width:767px)').matches) { document.body.classList.toggle('nav-open'); return; }
+  const s = getSettings(); s.sidebarHidden = !s.sidebarHidden; saveSettings(s);
+  document.body.classList.toggle('sidebar-hidden', s.sidebarHidden);
+}
+const menuBtn = () => `<button class="icon-btn menu-btn" onclick="toggleSidebar()" aria-label="Show or hide menu" title="Show or hide menu">☰</button>`;
+// Two-letter initials for the profile avatar (falls back to SO = Store Owner)
+const initials = n => (n.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || 'SO').toUpperCase();
 
 // ----- Modal (closes with X, Cancel, Esc, or overlay click; traps focus) -----
 let lastFocus;
@@ -214,11 +223,12 @@ function productCell(p) {
 }
 
 // Closes open dropdowns (bell + row menu) when clicking elsewhere or pressing Esc
-document.addEventListener('click', () => {
+function closeMenus() {
   $('#rowmenu')?.remove();
-  const dd = $('#notif'); if (dd) { dd.hidden = true; $('#bell')?.setAttribute('aria-expanded', 'false'); }
-});
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#rowmenu')?.remove(); });
+  [['#notif', '#bell'], ['#pmenu', '#profile']].forEach(([m, b]) => { const d = $(m); if (d) { d.hidden = true; $(b)?.setAttribute('aria-expanded', 'false'); } });
+}
+document.addEventListener('click', closeMenus);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
 
 // =====================================================================
 // PAGE 1: Dashboard
@@ -238,7 +248,14 @@ function dashboardPage() {
       <div class="dropdown" id="notif" hidden>${flagged.length ? flagged.map(p =>
         `<a href="#product?id=${p.id}"><span class="dot ${statusOf(p)}"></span>${esc(p.name)}<small>${daysText(p)}</small></a>`).join('') : '<p class="muted">No alerts right now.</p>'}</div>
     </div>
-    <div class="profile"><span class="avatar">SO</span><span class="label">Store Owner</span> ▾</div>
+    <div class="profile-wrap">
+      <button class="profile" id="profile" aria-label="Profile menu" aria-expanded="false" aria-haspopup="true"><span class="avatar">${esc(initials(getSettings().storeName))}</span><span class="label">${esc(getSettings().storeName || 'Store Owner')}</span> ▾</button>
+      <div class="dropdown" id="pmenu" hidden>
+        <a href="#settings">✏️ Edit store name</a>
+        <a href="#settings">⚙️ Settings</a>
+        <button id="themeBtn">${getSettings().theme === 'dark' ? '☀️ Switch to light mode' : '🌙 Switch to dark mode'}</button>
+      </div>
+    </div>
   </header>
 
   <section class="panel"><h1>Overview</h1>${statCards(c, ['Total inventory', 'Fresh stock', 'Expiring soon', 'Expired'])}</section>
@@ -262,7 +279,11 @@ function dashboardPage() {
   $('#topsearch').onsubmit = e => { e.preventDefault(); location.hash = '#inventory?search=' + encodeURIComponent(e.target.search.value); };
   // Notification dropdown toggle
   const bell = $('#bell'), dd = $('#notif');
-  bell.onclick = e => { e.stopPropagation(); dd.hidden = !dd.hidden; bell.setAttribute('aria-expanded', !dd.hidden); };
+  bell.onclick = e => { e.stopPropagation(); const open = dd.hidden; closeMenus(); dd.hidden = !open; bell.setAttribute('aria-expanded', open); };
+  // Profile dropdown toggle + dark mode shortcut
+  const prof = $('#profile'), pm = $('#pmenu');
+  prof.onclick = e => { e.stopPropagation(); const open = pm.hidden; closeMenus(); pm.hidden = !open; prof.setAttribute('aria-expanded', open); };
+  $('#themeBtn').onclick = () => { const s = getSettings(); s.theme = s.theme === 'dark' ? 'light' : 'dark'; saveSettings(s); document.documentElement.dataset.theme = s.theme; };
 }
 
 // =====================================================================
@@ -401,6 +422,8 @@ function settingsPage() {
   const s = getSettings();
   $('#main').innerHTML = `
   <header class="page-head">${menuBtn()}<h1>Settings</h1></header>
+  <section class="card setting"><div><h3>Store name</h3><p class="muted">Shown in the sidebar. Leave empty to hide it.</p></div>
+    <div><input type="text" id="store" maxlength="40" value="${esc(s.storeName)}" placeholder="e.g. Aling Nena's Store" aria-label="Store name"></div></section>
   <section class="card setting"><div><h3>Dark mode</h3><p class="muted">Switch between a light and dark theme.</p></div>
     <label class="switch"><input type="checkbox" id="theme" aria-label="Dark mode" ${s.theme === 'dark' ? 'checked' : ''}><span class="track"></span></label></section>
   <section class="card setting"><div><h3>Animated background</h3><p class="muted">Show the slowly moving color background.</p></div>
@@ -410,6 +433,13 @@ function settingsPage() {
   <section class="card setting"><div><h3>Data</h3><p class="muted">Products are saved in this browser only.</p></div>
     <div class="btns"><button class="btn" id="reset">Reset to sample data</button><button class="btn danger" id="clear">Clear all products</button></div></section>`;
 
+  // Saves the store name and refreshes the sidebar
+  $('#store').onchange = e => {
+    s.storeName = e.target.value.trim().slice(0, 40);
+    saveSettings(s);
+    layout();
+    toast('Store name saved');
+  };
   $('#theme').onchange = e => { s.theme = e.target.checked ? 'dark' : 'light'; saveSettings(s); document.documentElement.dataset.theme = s.theme; };
   $('#motion').onchange = e => { s.motion = e.target.checked; saveSettings(s); document.documentElement.dataset.bg = s.motion ? 'on' : 'off'; };
   // Validates 1–30 and saves

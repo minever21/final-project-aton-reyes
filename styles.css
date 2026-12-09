@@ -245,3 +245,14 @@ body::after{width:55vmax;height:55vmax;bottom:-25vmax;right:-15vmax;background:r
 .personas{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 @media (max-width:1024px){.feat{grid-template-columns:1fr 1fr}}
 @media (max-width:767px){.feat,.personas{grid-template-columns:1fr}}
+.store-name{display:block;margin-top:4px;font:700 .75rem Nunito,sans-serif;opacity:.9}
+
+/* ===== Profile dropdown + hideable sidebar ===== */
+.profile-wrap{position:relative}
+button.profile{background:none;color:inherit;font:inherit;font-weight:800;cursor:pointer}
+.menu-btn{display:inline-block}
+.main{transition:margin-left .25s}
+@media (min-width:768px){
+  body.sidebar-hidden .sidebar{transform:translateX(-100%)}
+  body.sidebar-hidden .main{margin-left:0;max-width:none}
+}
