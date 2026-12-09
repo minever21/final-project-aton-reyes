@@ -1,40 +1,22 @@
 # User Stories
-<!--
-A user story describes ONE thing a user wants to do, from their point of view.
-Write 3–5 stories using this format:
 
-As a [type of user], I want to [do something] so that [I get this benefit].
+### Feature: Product Inventory Management
+US1: As a sari-sari store owner, I want to add a product with its name, category, quantity, expiration date, and optional notes, so that I have an organized record of everything in stock.
 
-Tips:
-- Give each story an ID (US1, US2...). You'll use these IDs in acceptance-criteria.md.
-- One action per story. If you see "and" in the middle, split it into two stories.
-- The "so that" part is the reason. If you can't think of one, you may not need that feature.
-- Put your most important story first. That's the one you'll build first.
+US2: As a sari-sari store owner, I want to edit a product's details, so that my records stay correct when quantities or dates change.
 
-Example:
-US1: As a customer, I want to see today's menu with prices so that I can decide what to order.
+US3: As a sari-sari store owner, I want to remove a product from my inventory, so that sold or thrown-away items don't clutter my list.
 
-US - User Story
--->
+### Feature: Automatic Expiration Status Tracking
+US1: As a small store owner, I want each product to be automatically labeled Valid, Expiring Soon, or Expired based on its expiration date, so that I don't have to check dates on the shelf by hand.
 
-### Feature: 
-US1:
+US2: As a small store owner, I want each status to have its own color and label, so that I can spot products that need to be used, discounted, or removed at a glance.
 
-US2:
+US3: As a small store owner, I want to set how many days count as "Expiring Soon", so that the warnings fit how quickly my products sell.
 
-US3:
+### Feature: Dashboard Summary, Search, and Filtering
+US1: As a busy store owner, I want to see the total, valid, expiring soon, and expired product counts on a dashboard, so that I can get an at-a-glance summary without scrolling the whole list.
 
-### Feature: 
-US1:
+US2: As a busy store owner, I want to search my inventory by product name, so that I can find a specific product quickly.
 
-US2:
-
-US3:
-
-### Feature:
-US1:
-
-US2:
-
-US3:
-
+US3: As a busy store owner, I want to filter my inventory by category and status, so that I can narrow the list down to only what I need to check.

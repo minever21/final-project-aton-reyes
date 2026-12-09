@@ -1,50 +1,41 @@
 # AI Log
-<!--
-This file is your record of how you worked with AI (Gemini, ChatGPT, or Claude).
-Using AI is allowed. Hiding it is not. This log shows your instructor that YOU
-reviewed, understood, and made decisions about your code.
 
-WHEN to add an entry:
-- Every time you use AI to plan, write, explain, or debug a part of your app.
-- Add the entry right after that step works, BEFORE you commit. Don't write it all at the end.
+## Entry 1: Dec 9, 2026
+- **User story:** US1: Product Inventory Management
+- **What I asked:** How to build the Add/Edit product form as a modal with validation.
+- **What the AI suggested:** A form that validates each field as the user types, shows an error under each field, and disables Save until everything is valid.
+- **What I changed or rejected, and why:** [Write what you changed, for example the error messages, the category list, or the max name length.]
+- **How I tested it:** AC1.1 [passed/failed]. AC1.3 [passed/failed] after entering an empty name, a negative quantity, and no date.
+- **What I learned:** [For example: errors should only show after the user touches a field.]
 
-HOW to write an entry:
-- Copy the template below and fill it in. Newest entry at the bottom.
-- Write in your own words. Short is fine, but be specific.
-- "What I changed or rejected" is the most important part. Even small changes count:
-  renaming a class, fixing a bug the AI made, simplifying code, or saying no to a suggestion.
-- If you used the AI's code exactly as given, write why it was okay and what you checked.
+## Entry 2: Dec 9, 2026
+- **User story:** US1: Product Inventory Management
+- **What I asked:** How to save products in the browser so they stay after a refresh.
+- **What the AI suggested:** Store the product list in localStorage as JSON, with helper functions to get and save it.
+- **What I changed or rejected, and why:** [For example: added try/catch so the app doesn't crash if storage is blocked, or added sample products.]
+- **How I tested it:** AC1.2 [passed/failed]: added, edited, and deleted a product, then refreshed the page.
+- **What I learned:** localStorage only stores text, so lists must be converted with JSON.stringify and JSON.parse.
 
-TEMPLATE (copy from here):
+## Entry 3: Dec 9, 2026
+- **User story:** US2: Automatic Expiration Status Tracking
+- **What I asked:** How to compute days left and label a product Valid, Expiring Soon, or Expired.
+- **What the AI suggested:** Subtract today's date from the expiry date, then compare the result against a threshold.
+- **What I changed or rejected, and why:** [For example: made the threshold changeable in Settings instead of a fixed 7 days, or fixed a date bug.]
+- **How I tested it:** AC2.1 [passed/failed] with products that expire yesterday, in 3 days, and in 30 days. AC2.3 [passed/failed].
+- **What I learned:** [For example: dates should be set to midnight before comparing.]
 
-## Entry [#]: [Date]
-- **User story:** [US# and short title]
-- **What I asked:** [Your prompt, or a short summary of it]
-- **What the AI suggested:** [1–2 sentences summarizing the AI's answer]
-- **What I changed or rejected, and why:** [Your decisions in your own words]
-- **How I tested it:** [Which acceptance criteria you checked, and whether each passed]
-- **What I learned:** [One new thing you now understand]
+## Entry 4: Dec 9, 2026
+- **User story:** US3: Dashboard Summary, Search, and Filtering
+- **What I asked:** How to show summary counts and make search and filters work together.
+- **What the AI suggested:** Count products by status, and use one filter step that checks name, category, and status at the same time.
+- **What I changed or rejected, and why:** [For example: added the "No products match your filters" message, or changed how many items show per page.]
+- **How I tested it:** AC3.2 [passed/failed]. AC3.3 [passed/failed]. AC3.4 [passed/failed] by searching for a name that doesn't exist.
+- **What I learned:** [For example: filter() returns a new array and keeps only items where all conditions are true.]
 
-EXAMPLE:
-
-## Entry 3: Nov 20, 2026
-- **User story:** US1: View today's menu
-- **What I asked:** "Show me how to display my menu array as cards on app.html."
-- **What the AI suggested:** A forEach loop that builds the cards with innerHTML.
-- **What I changed or rejected, and why:** Renamed `.item-card` to `.menu-card` to match
-  my CSS. The AI forgot the empty menu case, so I asked for a hint and added a
-  "No dishes today yet" message myself.
-- **How I tested it:** AC1.1 passed (cards show name, photo, price). AC1.3 passed
-  after my fix (empty message shows).
-- **What I learned:** forEach runs the same code once for every item in an array.
-
-Minimum of 5 meaningful AI logs.
--->
-
-## Entry 1: [Date]
-- **User story:**
-- **What I asked:**
-- **What the AI suggested:**
-- **What I changed or rejected, and why:**
-- **How I tested it:**
-- **What I learned:**
+## Entry 5: Dec 9, 2026
+- **User story:** All stories: documentation and GitHub
+- **What I asked:** How to split commits fairly between teammates and how to write the README, user stories, and acceptance criteria.
+- **What the AI suggested:** Divide the files and sections between both of us, and write the docs in the same format as the sample.
+- **What I changed or rejected, and why:** [For example: changed the team roles, or removed a page from the list.]
+- **How I tested it:** Checked each acceptance criterion against the running app. [Write which ones you tested.]
+- **What I learned:** [For example: criteria must be testable with a pass or fail.]

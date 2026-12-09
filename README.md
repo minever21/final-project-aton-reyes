@@ -1,31 +1,30 @@
-# [App Name]
-<!-- About your app: what does your app do? Example: "Today's carinderia menu and orders, without paper." -->
+# ExpiryCheck
+Product expiry tracking and alerts, without paper lists or guesswork.
 
 ## Problem
-<!-- 1–2 sentences in bulleted form. Keep it direct. What everyday problem does your app solve? Who has this problem, and where?
-Example: Carinderia owners in Manolo Fortich write orders on paper and lose track during lunch rush. -->
+- Small store owners and households do not know which products are about to expire until it is too late, so food, medicine, and goods get wasted.
+- Without a central list, checking dates by hand is slow, and items on the shelf or in the pantry get forgotten.
 
 ## Target Users
-<!-- List 1–2 types of people who will use your app. Be specific.
-Example: Carinderia owners; customers ordering for pickup -->
+- Small Store Owners (sari-sari stores and mini groceries managing many products)
+- Household Owners (keeping food, medicine, cosmetics, and cleaning products)
 
 ## Solution
-<!-- Add your solution -->
+A mobile-friendly web application that works in any phone or computer browser, where users add products with expiry dates and see live status labels (Valid, Expiring Soon, Expired). A dashboard shows totals and alerts, and users can search, filter, edit, and delete products. No sign-up or installation is needed, because data is saved in the browser.
 
 ## Main Feature
-<!-- The ONE thing your app must do. If you removed everything else, what's left?
-Example: Customers view today's menu; the owner adds and tracks orders. -->
+Users add products with expiry dates, and the app shows each product's days left and status on a live dashboard and a searchable, filterable inventory.
 
 ## Pages
-<!-- List 3–5 pages and one line on what each page shows. Homepage and App page are required. -->
-- Homepage:
-- App page:
-- Cart or Subscription page:
-- 
+- Homepage: Welcome page with the app's features, who it is for, and "Get Started" and "View Inventory" buttons.
+- App page (Dashboard): Summary cards (Total, Valid, Expiring Soon, Expired) with a list of products that need attention.
+- Inventory page: Searchable table of all products with category and status filters, pagination, and add, edit, and delete actions.
+- Product Details page: Full details of one product, including days left, with edit and delete options.
+- Settings page: Dark mode, animated background on or off, and the number of days that counts as "Expiring Soon."
 
 ## Team
-<!-- Name – role. Example: Juan Dela Cruz – Developer -->
-- 
+- Minever – AI-Assisted Developer
+- Mikhaila – AI-Assisted Developer
 
 ## Live Link
-<!-- Add your GitHub Pages link once deployed. -->
+https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/
