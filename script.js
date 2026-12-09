@@ -1,5 +1,3 @@
-script.js 
-
 // ExpiryCheck — single-page app. Pages switch with the URL hash: #dashboard, #inventory, #product?id=..., #settings
 
 // ===== Mock data + localStorage helpers =====
