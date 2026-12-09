@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpiryCheck</title>
+  <!-- Apply saved theme before paint (prevents flash) -->
+  <script>try{const s=JSON.parse(localStorage.getItem('ec_settings')||'{}');document.documentElement.dataset.theme=s.theme||'light';document.documentElement.dataset.bg=s.motion===false?'off':'on'}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="overlay" id="overlay"></div>
+    <!-- Each page (Dashboard, Inventory, Product Details, Settings) is drawn here by app.js -->
+    <main class="main" id="main"></main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
