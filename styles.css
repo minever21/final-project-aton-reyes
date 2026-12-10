@@ -288,6 +288,14 @@ button.profile{background:none;color:inherit;font:inherit;font-weight:800;cursor
   position: relative;
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-width: 220px;
+}
+
+.top-search-wrap .search {
+  width: 100%;
+  max-width: none;
+  flex: none;
 }
 
 .search-message {
@@ -299,10 +307,10 @@ button.profile{background:none;color:inherit;font:inherit;font-weight:800;cursor
 
 .search-message.error {
   display: block;
-  color: #ff6b6b;
+  color: #dc2626;
 }
 
 .search-message.success {
   display: block;
-  color: #4ade80;
+  color: #15803d;
 }

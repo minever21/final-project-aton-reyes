@@ -284,9 +284,16 @@ function dashboardPage() {
 
     <div class="bell-wrap">
       <button class="icon-btn" id="bell" aria-label="Notifications (${flagged.length})" aria-expanded="false" aria-haspopup="true">🔔${flagged.length ? `<span class="badge">${flagged.length}</span>` : ''}</button>
-      <div class="dropdown" id="notif" hidden>${flagged.length ? flagged.map(p =>
-        `<a href="#product?id=${p.id}"><span class="dot ${statusOf(p)}"></span>${esc(p.name)}<small>${daysText(p)}</small></a>`).join('') : '<p class="muted">No alerts right now.</p>'}</div>
-    </div>
+    
+<div class="dropdown" id="notif" hidden>${flagged.length ? flagged.map(p =>
+  `<a href="#product?id=${p.id}">
+    <span class="dot ${statusOf(p)}"></span>
+    <strong>${esc(p.name)}</strong>
+    <small>${statusOf(p) === 'expired'
+      ? '⚠️ This product has expired.'
+      : '⏳ ' + daysText(p)}</small>
+  </a>`).join('') : '<p class="muted">✅ No alerts right now.</p>'}</div>
+</div>  
     <div class="profile-wrap">
       <button class="profile" id="profile" aria-label="Profile menu" aria-expanded="false" aria-haspopup="true"><span class="avatar">${esc(initials(getSettings().storeName))}</span><span class="label">${esc(getSettings().storeName || 'Store Owner')}</span> ▾</button>
       <div class="dropdown" id="pmenu" hidden>
@@ -316,33 +323,61 @@ function dashboardPage() {
 
   // Search: go to Inventory with the search term
  
-$('#topsearch').onsubmit = e => {
-  e.preventDefault();
+const topSearch = $('#topsearch');
+const searchInput = topSearch.querySelector('input[name="search"]');
+const searchMessage = $('#topsearchMessage');
 
-  const searchValue = e.target.search.value.trim();
-  const message = $('#topsearchMessage');
+// Check product while typing
+searchInput.oninput = () => {
+  const value = searchInput.value.trim();
 
-  message.className = 'search-message';
-  message.textContent = '';
+  searchMessage.textContent = '';
+  searchMessage.className = 'search-message';
 
-  if (!searchValue) return;
+  if (!value) return;
 
   const products = getProducts();
 
   const found = products.some(p =>
-    p.name.toLowerCase().includes(searchValue.toLowerCase())
+    p.name.toLowerCase().includes(value.toLowerCase())
   );
 
   if (found) {
-    message.textContent = '✓ Product found!';
-    message.classList.add('success');
-
-    location.hash = '#inventory?search=' + encodeURIComponent(searchValue);
+    searchMessage.textContent = '✓ Product found!';
+    searchMessage.classList.add('success');
   } else {
-    message.textContent = '✕ Product not registered in the system.';
-    message.classList.add('error');
+    searchMessage.textContent = '✕ Product not registered in the system.';
+    searchMessage.classList.add('error');
   }
 };
+
+// Navigate when Enter is pressed
+topSearch.onsubmit = e => {
+  e.preventDefault();
+
+  const value = searchInput.value.trim();
+  if (!value) return;
+
+  const products = getProducts();
+
+  const found = products.some(p =>
+    p.name.toLowerCase().includes(value.toLowerCase())
+  );
+
+  if (found) {
+    searchMessage.textContent = '✓ Product found! Opening inventory...';
+    searchMessage.className = 'search-message success';
+
+    setTimeout(() => {
+      location.hash = '#inventory?search=' + encodeURIComponent(value);
+    }, 1000);
+  } else {
+    searchMessage.textContent = '✕ Product not registered in the system.';
+    searchMessage.className = 'search-message error';
+  }
+};
+
+
 
   // Notification dropdown toggle
   const bell = $('#bell'), dd = $('#notif');
