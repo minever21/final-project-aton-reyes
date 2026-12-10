@@ -44,9 +44,19 @@ function seedProducts() {
 
 // Reads products; seeds sample data on the very first visit
 function getProducts() {
-  try { const raw = localStorage.getItem(KEY); if (raw) { const list = JSON.parse(raw); if (Array.isArray(list)) return list; } } catch (e) {}
-  const s = seedProducts(); saveProducts(s); return s;
-}
+ try {
+    const raw = localStorage.getItem(KEY);
+
+    if (raw !== null) {
+      const list = JSON.parse(raw);
+      if (Array.isArray(list)) return list;
+    }
+  } catch (e) {}
+
+  saveProducts([]);
+  return [];
+}  
+
 // Saves products to localStorage
 function saveProducts(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} }
 
@@ -310,6 +320,7 @@ function dashboardPage() {
 // =====================================================================
 // PAGE 2: Product Inventory
 // =====================================================================
+
 function inventoryPage(params) {
   const st = { search: params.get('search') || '', cat: '', status: params.get('status') || '', page: 1, sort: 'expiry', dir: 1 };
   const PER_PAGE = 5;
@@ -321,6 +332,10 @@ function inventoryPage(params) {
     <label class="search"><span aria-hidden="true">🔍</span><input id="fs" placeholder="Filter by product name..." aria-label="Filter by product name"></label>
     <select id="fc" aria-label="Filter by category"><option value="">All categories</option>${CATS.map(c => `<option>${c}</option>`).join('')}</select>
     <select id="fst" aria-label="Filter by status"><option value="">All status</option><option value="valid">Valid</option><option value="soon">Expiring Soon</option><option value="expired">Expired</option></select>
+
+    <button class="btn btn-secondary" id="clearFilters" type="button">
+      Clear All Filters
+    </button>
   </div>
   <div class="card table-wrap">
     <table class="table responsive">
@@ -330,10 +345,26 @@ function inventoryPage(params) {
     <nav class="pager" id="pager" aria-label="Pages"></nav>
   </div>`;
 
+
   $('#fs').value = st.search; $('#fst').value = st.status;
   $('#fs').oninput = e => { st.search = e.target.value; st.page = 1; render(); };
   $('#fc').onchange = e => { st.cat = e.target.value; st.page = 1; render(); };
   $('#fst').onchange = e => { st.status = e.target.value; st.page = 1; render(); };
+
+  // Clear all inventory filters
+  $('#clearFilters').onclick = () => {
+    st.search = '';
+    st.cat = '';
+    st.status = '';
+    st.page = 1;
+
+    $('#fs').value = '';
+    $('#fc').value = '';
+    $('#fst').value = '';
+
+    render();
+  };
+
   $('#add').onclick = () => productForm(null, render);
   // Click a column title to sort; click again to reverse
   document.querySelector('.table thead').onclick = e => {
@@ -362,9 +393,12 @@ function inventoryPage(params) {
       <td class="act"><button class="icon-btn" data-menu="${p.id}" aria-label="Actions for ${esc(p.name)}" aria-haspopup="menu">⋯</button></td></tr>`).join('')
       || '<tr><td colspan="6" class="empty">No products match your filters. Try a different search or category.</td></tr>';
 
-    $('#pager').innerHTML = `<button class="pg" data-p="${st.page - 1}" ${st.page === 1 ? 'disabled' : ''} aria-label="Previous page">&lt;</button>`
-      + Array.from({ length: pages }, (_, i) => `<button class="pg ${i + 1 === st.page ? 'on' : ''}" data-p="${i + 1}" ${i + 1 === st.page ? 'aria-current="page"' : ''}>${i + 1}</button>`).join('')
-      + `<button class="pg" data-p="${st.page + 1}" ${st.page === pages ? 'disabled' : ''} aria-label="Next page">&gt;</button>`;
+  
+$('#pager').innerHTML =
+  `<button class="pg" data-p="${st.page - 1}" ${st.page === 1 ? 'disabled' : ''} aria-label="Previous page">&lt;</button>`
+  + `<button class="pg on" aria-current="page">${st.page}</button>`
+  + `<button class="pg" data-p="${st.page + 1}" ${st.page === pages ? 'disabled' : ''} aria-label="Next page">&gt;</button>`;
+  
   }
 
   $('#pager').onclick = e => { const b = e.target.closest('[data-p]'); if (b && !b.disabled) { st.page = +b.dataset.p; render(); } };
