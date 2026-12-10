@@ -315,7 +315,35 @@ function dashboardPage() {
   </div>`;
 
   // Search: go to Inventory with the search term
-  $('#topsearch').onsubmit = e => { e.preventDefault(); location.hash = '#inventory?search=' + encodeURIComponent(e.target.search.value); };
+ 
+$('#topsearch').onsubmit = e => {
+  e.preventDefault();
+
+  const searchValue = e.target.search.value.trim();
+  const message = $('#topsearchMessage');
+
+  message.className = 'search-message';
+  message.textContent = '';
+
+  if (!searchValue) return;
+
+  const products = getProducts();
+
+  const found = products.some(p =>
+    p.name.toLowerCase().includes(searchValue.toLowerCase())
+  );
+
+  if (found) {
+    message.textContent = '✓ Product found!';
+    message.classList.add('success');
+
+    location.hash = '#inventory?search=' + encodeURIComponent(searchValue);
+  } else {
+    message.textContent = '✕ Product not registered in the system.';
+    message.classList.add('error');
+  }
+};
+
   // Notification dropdown toggle
   const bell = $('#bell'), dd = $('#notif');
   bell.onclick = e => { e.stopPropagation(); const open = dd.hidden; closeMenus(); dd.hidden = !open; bell.setAttribute('aria-expanded', open); };
