@@ -273,7 +273,15 @@ function dashboardPage() {
 
   $('#main').innerHTML = `
   <header class="topbar">${menuBtn()}
-    <form class="search" id="topsearch" role="search"><span aria-hidden="true">🔍</span><input name="search" placeholder="Search products..." aria-label="Search products"></form>
+    
+<div class="top-search-wrap">
+  <form class="search" id="topsearch" role="search">
+    <span aria-hidden="true">🔍</span>
+    <input name="search" placeholder="Search products..." aria-label="Search products">
+  </form>
+  <p id="topsearchMessage" class="search-message" aria-live="polite"></p>
+</div>
+
     <div class="bell-wrap">
       <button class="icon-btn" id="bell" aria-label="Notifications (${flagged.length})" aria-expanded="false" aria-haspopup="true">🔔${flagged.length ? `<span class="badge">${flagged.length}</span>` : ''}</button>
       <div class="dropdown" id="notif" hidden>${flagged.length ? flagged.map(p =>

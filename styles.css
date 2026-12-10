@@ -282,3 +282,27 @@ button.profile{background:none;color:inherit;font:inherit;font-weight:800;cursor
 [data-bg=off] .floaters{display:none}
 @media (max-width:767px){.floaters span:nth-child(n+9){display:none}}
 @media (prefers-reduced-motion:reduce){.floaters{display:none}}
+
+
+.top-search-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.search-message {
+  display: none;
+  margin: 5px 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.search-message.error {
+  display: block;
+  color: #ff6b6b;
+}
+
+.search-message.success {
+  display: block;
+  color: #4ade80;
+}
