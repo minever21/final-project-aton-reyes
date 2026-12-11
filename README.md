@@ -23,8 +23,8 @@ Users add products with expiration dates, and the app automatically shows which 
 - Settings page: Theme and the number of days that count as "Expiring Soon".
 
 ## Team
-- Mikhaila Blanche C. Reyes – Developer
-- Minever D. Aton – Developer
+- Mikhaila Blanche C. Reyes –  AI-Assisted Developer
+- Minever D. Aton –  AI-Assisted Developer
 
 ## Live Link
 https://minever21.github.io/final-project-aton-reyes/
