@@ -1,106 +1,30 @@
-# User Stories
+# ExpiryCheck
+Product expiration monitoring for small stores and households, without checking shelves by hand.
 
-### Feature: Product Inventory Management
-US1: As a sari-sari store owner, I want to add a product with its name, category, quantity, expiration date, and optional notes, so that I have an organized record of everything in stock.
+## Problem
+- Sari-sari stores, mini groceries, and households often miss expiration dates because products sit on shelves, in cabinets, or in the refrigerator.
+- Expired products stay in stock, which wastes products and causes losses for store owners.
 
-US2: As a sari-sari store owner, I want to edit a product's details, so that my records stay correct when quantities or dates change.
+## Target Users
+- Small store owners (sari-sari stores and mini groceries) who manage many products
+- Household owners who keep food, cosmetics, cleaning products, and medicines at home
 
-US3: As a sari-sari store owner, I want to remove a product from my inventory, so that sold or thrown-away items don't clutter my list.
+## Solution
+A responsive web app that works on a phone, tablet, or computer browser. Users record each product's name, category, quantity, expiration date, and notes. The app automatically labels each product as Valid, Expiring Soon, or Expired, and saves the records in the browser so they stay after a refresh.
 
-### Feature: Automatic Expiration Status Tracking
-US1: As a small store owner, I want each product to be automatically labeled Valid, Expiring Soon, or Expired based on its expiration date, so that I don't have to check dates on the shelf by hand.
+## Main Feature
+Users add products with expiration dates, and the app automatically shows which ones are valid, expiring soon, or expired.
 
-US2: As a small store owner, I want each status to have its own color and label, so that I can spot products that need to be used, discounted, or removed at a glance.
+## Pages
+- Homepage: Introduces ExpiryCheck and links to the app.
+- App page (Dashboard): Total, Valid, Expiring Soon, and Expired counts, plus recently added products.
+- Inventory page: The product list with add, edit, and delete, plus search by name and filters by category and status.
+- Product Details page: Complete information for one product.
+- Settings page: Theme and the number of days that count as "Expiring Soon".
 
-US3: As a small store owner, I want to set how many days count as "Expiring Soon", so that the warnings fit how quickly my products sell.
+## Team
+- Mikhaila Blanche C. Reyes – Developer
+- Minever D. Aton – Developer
 
-### Feature: Dashboard Summary, Search, and Filtering
-US1: As a busy store owner, I want to see the total, valid, expiring soon, and expired product counts on a dashboard, so that I can get an at-a-glance summary without scrolling the whole list.
-
-US2: As a busy store owner, I want to search my inventory by product name, so that I can find a specific product quickly.
-
-US3: As a busy store owner, I want to filter my inventory by category and status, so that I can narrow the list down to only what I need to check.# User Stories
-
-### Feature: Product Inventory Management
-US1: As a sari-sari store owner, I want to add a product with its name, category, quantity, expiration date, and optional notes, so that I have an organized record of everything in stock.
-
-US2: As a sari-sari store owner, I want to edit a product's details, so that my records stay correct when quantities or dates change.
-
-US3: As a sari-sari store owner, I want to remove a product from my inventory, so that sold or thrown-away items don't clutter my list.
-
-### Feature: Automatic Expiration Status Tracking
-US1: As a small store owner, I want each product to be automatically labeled Valid, Expiring Soon, or Expired based on its expiration date, so that I don't have to check dates on the shelf by hand.
-
-US2: As a small store owner, I want each status to have its own color and label, so that I can spot products that need to be used, discounted, or removed at a glance.
-
-US3: As a small store owner, I want to set how many days count as "Expiring Soon", so that the warnings fit how quickly my products sell.
-
-### Feature: Dashboard Summary, Search, and Filtering
-US1: As a busy store owner, I want to see the total, valid, expiring soon, and expired product counts on a dashboard, so that I can get an at-a-glance summary without scrolling the whole list.
-
-US2: As a busy store owner, I want to search my inventory by product name, so that I can find a specific product quickly.
-
-US3: As a busy store owner, I want to filter my inventory by category and status, so that I can narrow the list down to only what I need to check.# User Stories
-
-### Feature: Product Inventory Management
-US1: As a sari-sari store owner, I want to add a product with its name, category, quantity, expiration date, and optional notes, so that I have an organized record of everything in stock.
-
-US2: As a sari-sari store owner, I want to edit a product's details, so that my records stay correct when quantities or dates change.
-
-US3: As a sari-sari store owner, I want to remove a product from my inventory, so that sold or thrown-away items don't clutter my list.
-
-### Feature: Automatic Expiration Status Tracking
-US1: As a small store owner, I want each product to be automatically labeled Valid, Expiring Soon, or Expired based on its expiration date, so that I don't have to check dates on the shelf by hand.
-
-US2: As a small store owner, I want each status to have its own color and label, so that I can spot products that need to be used, discounted, or removed at a glance.
-
-US3: As a small store owner, I want to set how many days count as "Expiring Soon", so that the warnings fit how quickly my products sell.
-
-### Feature: Dashboard Summary, Search, and Filtering
-US1: As a busy store owner, I want to see the total, valid, expiring soon, and expired product counts on a dashboard, so that I can get an at-a-glance summary without scrolling the whole list.
-
-US2: As a busy store owner, I want to search my inventory by product name, so that I can find a specific product quickly.
-
-US3: As a busy store owner, I want to filter my inventory by category and status, so that I can narrow the list down to only what I need to check.# User Stories
-
-### Feature: Product Inventory Management
-US1: As a sari-sari store owner, I want to add a product with its name, category, quantity, expiration date, and optional notes, so that I have an organized record of everything in stock.
-
-US2: As a sari-sari store owner, I want to edit a product's details, so that my records stay correct when quantities or dates change.
-
-US3: As a sari-sari store owner, I want to remove a product from my inventory, so that sold or thrown-away items don't clutter my list.
-
-### Feature: Automatic Expiration Status Tracking
-US1: As a small store owner, I want each product to be automatically labeled Valid, Expiring Soon, or Expired based on its expiration date, so that I don't have to check dates on the shelf by hand.
-
-US2: As a small store owner, I want each status to have its own color and label, so that I can spot products that need to be used, discounted, or removed at a glance.
-
-US3: As a small store owner, I want to set how many days count as "Expiring Soon", so that the warnings fit how quickly my products sell.
-
-### Feature: Dashboard Summary, Search, and Filtering
-US1: As a busy store owner, I want to see the total, valid, expiring soon, and expired product counts on a dashboard, so that I can get an at-a-glance summary without scrolling the whole list.
-
-US2: As a busy store owner, I want to search my inventory by product name, so that I can find a specific product quickly.
-
-US3: As a busy store owner, I want to filter my inventory by category and status, so that I can narrow the list down to only what I need to check.# User Stories
-
-### Feature: Product Inventory Management
-US1: As a sari-sari store owner, I want to add a product with its name, category, quantity, expiration date, and optional notes, so that I have an organized record of everything in stock.
-
-US2: As a sari-sari store owner, I want to edit a product's details, so that my records stay correct when quantities or dates change.
-
-US3: As a sari-sari store owner, I want to remove a product from my inventory, so that sold or thrown-away items don't clutter my list.
-
-### Feature: Automatic Expiration Status Tracking
-US1: As a small store owner, I want each product to be automatically labeled Valid, Expiring Soon, or Expired based on its expiration date, so that I don't have to check dates on the shelf by hand.
-
-US2: As a small store owner, I want each status to have its own color and label, so that I can spot products that need to be used, discounted, or removed at a glance.
-
-US3: As a small store owner, I want to set how many days count as "Expiring Soon", so that the warnings fit how quickly my products sell.
-
-### Feature: Dashboard Summary, Search, and Filtering
-US1: As a busy store owner, I want to see the total, valid, expiring soon, and expired product counts on a dashboard, so that I can get an at-a-glance summary without scrolling the whole list.
-
-US2: As a busy store owner, I want to search my inventory by product name, so that I can find a specific product quickly.
-
-US3: As a busy store owner, I want to filter my inventory by category and status, so that I can narrow the list down to only what I need to check.
+## Live Link
+https://minever21.github.io/final-project-aton-reyes/
