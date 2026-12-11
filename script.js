@@ -247,6 +247,19 @@ function deleteProduct(p, onDone) {
   });
 }
 
+// Asks for confirmation, then deletes several products at once (with Undo)
+function deleteMany(ids, onDone) {
+  const n = ids.length; if (!n) return;
+  confirmModal(`Delete <b>${n} product${n > 1 ? 's' : ''}</b>? You can undo right after.`, () => {
+    const all = getProducts();
+    const removed = all.map((p, idx) => ({ p, idx })).filter(x => ids.includes(x.p.id));
+    saveProducts(all.filter(x => !ids.includes(x.id)));
+    // Undo re-inserts each product at its old position, in order
+    toastUndo(`${n} product${n > 1 ? 's' : ''} deleted`, () => { const cur = getProducts(); removed.forEach(({ p, idx }) => cur.splice(Math.min(idx, cur.length), 0, p)); saveProducts(cur); router(); });
+    onDone && onDone();
+  });
+}
+
 // One table row used on the Dashboard and Inventory
 function productCell(p) {
   return `<td data-label="Product"><a class="prod" href="#product?id=${p.id}"><span class="thumb" aria-hidden="true">${ICON[p.category]}</span>${esc(p.name)}</a></td>
@@ -393,7 +406,7 @@ topSearch.onsubmit = e => {
 // =====================================================================
 
 function inventoryPage(params) {
-  const st = { search: params.get('search') || '', cat: '', status: params.get('status') || '', page: 1, sort: 'expiry', dir: 1 };
+  const st = { search: params.get('search') || '', cat: '', status: params.get('status') || '', page: 1, sort: 'expiry', dir: 1, sel: new Set(), viewKey: '', selecting: false };
   const PER_PAGE = 5;
 
   $('#main').innerHTML = `
@@ -407,10 +420,16 @@ function inventoryPage(params) {
     <button class="btn btn-secondary" id="clearFilters" type="button">
       Clear All Filters
     </button>
+    <button class="btn" id="selectMode" type="button" aria-pressed="false">Select</button>
   </div>
-  <div class="card table-wrap">
+  <div class="card table-wrap" id="invCard">
+    <div class="bulk">
+      <label class="bulk-all"><input type="checkbox" id="selAll"> Select all on this page</label>
+      <span id="bulkCount" aria-live="polite"></span>
+      <button class="btn danger" id="bulkDel" type="button" hidden></button>
+    </div>
     <table class="table responsive">
-      <thead><tr>${[['name', 'Product name'], ['category', 'Category'], ['quantity', 'Quantity'], ['expiry', 'Expiry date'], ['status', 'Status']].map(([k, l]) => `<th><button class="sort" data-sort="${k}">${l} <span class="arr"></span></button></th>`).join('')}<th><span class="sr">Actions</span></th></tr></thead>
+      <thead><tr><th class="chk"><span class="sr">Select</span></th>${[['name', 'Product name'], ['category', 'Category'], ['quantity', 'Quantity'], ['expiry', 'Expiry date'], ['status', 'Status']].map(([k, l]) => `<th><button class="sort" data-sort="${k}">${l} <span class="arr"></span></button></th>`).join('')}<th><span class="sr">Actions</span></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <nav class="pager" id="pager" aria-label="Pages"></nav>
@@ -460,17 +479,48 @@ function inventoryPage(params) {
       b.querySelector('.arr').textContent = on ? (st.dir > 0 ? '▲' : '▼') : '';
       b.closest('th').setAttribute('aria-sort', on ? (st.dir > 0 ? 'ascending' : 'descending') : 'none');
     });
-    $('#rows').innerHTML = rows.map(p => `<tr>${productCell(p)}<td data-label="Status">${pill(p)}</td>
+    // Selection only lives while the same search, filters, and page are shown
+    const key = [term, st.cat, st.status, st.page].join('|');
+    if (key !== st.viewKey) { st.sel.clear(); st.viewKey = key; }
+    const ids = new Set(rows.map(p => p.id));
+    st.sel = new Set([...st.sel].filter(id => ids.has(id)));
+    $('#rows').innerHTML = rows.map(p => `<tr><td class="chk" data-label="Select"><input type="checkbox" data-sel="${p.id}" aria-label="Select ${esc(p.name)}" ${st.sel.has(p.id) ? 'checked' : ''}></td>${productCell(p)}<td data-label="Status">${pill(p)}</td>
       <td class="act"><button class="icon-btn" data-menu="${p.id}" aria-label="Actions for ${esc(p.name)}" aria-haspopup="menu">⋯</button></td></tr>`).join('')
-      || '<tr><td colspan="6" class="empty">No products match your filters. Try a different search or category.</td></tr>';
+      || '<tr><td colspan="7" class="empty">No products match your filters. Try a different search or category.</td></tr>';
 
   
 $('#pager').innerHTML =
   `<button class="pg" data-p="${st.page - 1}" ${st.page === 1 ? 'disabled' : ''} aria-label="Previous page">&lt;</button>`
   + `<button class="pg on" aria-current="page">${st.page}</button>`
   + `<button class="pg" data-p="${st.page + 1}" ${st.page === pages ? 'disabled' : ''} aria-label="Next page">&gt;</button>`;
-  
+    syncBulk(rows.length);
   }
+
+  // Updates the bulk bar: count, Delete button, and the select-all checkbox state
+  function syncBulk(shown) {
+    const n = st.sel.size, all = $('#selAll');
+    all.disabled = !shown; all.checked = shown > 0 && n === shown; all.indeterminate = n > 0 && n < shown;
+    $('#bulkCount').textContent = n ? `${n} selected` : '';
+    const b = $('#bulkDel'); b.hidden = !n; b.textContent = `Delete selected (${n})`;
+  }
+  $('#selAll').onchange = e => {
+    document.querySelectorAll('[data-sel]').forEach(c => { c.checked = e.target.checked; e.target.checked ? st.sel.add(c.dataset.sel) : st.sel.delete(c.dataset.sel); });
+    syncBulk(document.querySelectorAll('[data-sel]').length);
+  };
+  $('#rows').onchange = e => {
+    const c = e.target.closest('[data-sel]'); if (!c) return;
+    c.checked ? st.sel.add(c.dataset.sel) : st.sel.delete(c.dataset.sel);
+    syncBulk(document.querySelectorAll('[data-sel]').length);
+  };
+  // "Select" turns on selection mode (checkboxes + bulk bar); "Cancel" hides them again
+  function setSelecting(on) {
+    st.selecting = on; if (!on) st.sel.clear();
+    $('#invCard').classList.toggle('selecting', on);
+    const b = $('#selectMode'); b.textContent = on ? 'Cancel' : 'Select'; b.setAttribute('aria-pressed', on);
+    render();
+  }
+  $('#selectMode').onclick = () => setSelecting(!st.selecting);
+  $('#bulkDel').onclick = () => deleteMany([...st.sel], () => { setSelecting(false); });
 
   $('#pager').onclick = e => { const b = e.target.closest('[data-p]'); if (b && !b.disabled) { st.page = +b.dataset.p; render(); } };
 

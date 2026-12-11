@@ -314,3 +314,13 @@ button.profile{background:none;color:inherit;font:inherit;font-weight:800;cursor
   display: block;
   color: #15803d;
 }
+
+/* ===== Bulk delete ===== */
+.bulk{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line)}
+.bulk-all{display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+#bulkCount{color:var(--muted);font-weight:700}
+.bulk .btn{margin-left:auto;padding:6px 12px}
+.bulk[hidden],.bulk .btn[hidden]{display:none}
+.chk{width:44px}
+.chk input,.bulk-all input{width:18px;height:18px;padding:0;accent-color:var(--primary);cursor:pointer}
+.card:not(.selecting) .chk,.card:not(.selecting) .bulk{display:none}
